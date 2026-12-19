@@ -329,6 +329,8 @@ Le modèle et sa validation sont décrits dans l'article suivant ; merci de le c
 
 > Provost C, Richard M-E, Delabarde T, Hmeydia G, Le Berre A, Ben Hassen W, Naggara O, Hamza L, Ludes B, Oppenheim C, Benzakoun J. **Age and sex estimation using post-mortem CT scout view.** *International Journal of Legal Medicine*. 2026;140(4):2349-2362. https://doi.org/10.1007/s00414-026-03772-7
 
+Le fichier [`CITATION.cff`](CITATION.cff) active aussi le bouton **« Cite this repository »** de GitHub, qui fournit cette référence aux formats APA et BibTeX.
+
 ```bibtex
 @article{Provost_2026,
   title     = {Age and sex estimation using post-mortem CT scout view},

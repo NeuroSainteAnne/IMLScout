@@ -1,0 +1,76 @@
+cff-version: 1.2.0
+message: "Si vous utilisez ce logiciel, merci de citer l'article ci-dessous (preferred-citation)."
+type: software
+title: "IML-Scout"
+abstract: >-
+  Estimation de l'âge et du sexe à partir des scouts frontal et latéral
+  d'un scanner post-mortem corps entier (PMCT), avec image de synthèse JPEG.
+version: "1.0.0"
+repository-code: "https://github.com/NeuroSainteAnne/IMLScout"
+keywords:
+  - forensic medicine
+  - post-mortem CT
+  - scout view
+  - age estimation
+  - sex estimation
+  - deep learning
+authors:
+  - family-names: "Provost"
+    given-names: "Corentin"
+  - family-names: "Richard"
+    given-names: "Marie-Edith"
+  - family-names: "Delabarde"
+    given-names: "Tania"
+  - family-names: "Hmeydia"
+    given-names: "Ghazi"
+  - family-names: "Le Berre"
+    given-names: "Alice"
+  - family-names: "Ben Hassen"
+    given-names: "Wagih"
+  - family-names: "Naggara"
+    given-names: "Olivier"
+  - family-names: "Hamza"
+    given-names: "Lilia"
+  - family-names: "Ludes"
+    given-names: "Bertrand"
+  - family-names: "Oppenheim"
+    given-names: "Catherine"
+  - family-names: "Benzakoun"
+    given-names: "Johanna"
+preferred-citation:
+  type: article
+  title: "Age and sex estimation using post-mortem CT scout view"
+  authors:
+    - family-names: "Provost"
+      given-names: "Corentin"
+    - family-names: "Richard"
+      given-names: "Marie-Edith"
+    - family-names: "Delabarde"
+      given-names: "Tania"
+    - family-names: "Hmeydia"
+      given-names: "Ghazi"
+    - family-names: "Le Berre"
+      given-names: "Alice"
+    - family-names: "Ben Hassen"
+      given-names: "Wagih"
+    - family-names: "Naggara"
+      given-names: "Olivier"
+    - family-names: "Hamza"
+      given-names: "Lilia"
+    - family-names: "Ludes"
+      given-names: "Bertrand"
+    - family-names: "Oppenheim"
+      given-names: "Catherine"
+    - family-names: "Benzakoun"
+      given-names: "Johanna"
+  journal: "International Journal of Legal Medicine"
+  volume: 140
+  issue: 4
+  start: 2349
+  end: 2362
+  year: 2026
+  month: 3
+  doi: "10.1007/s00414-026-03772-7"
+  url: "https://doi.org/10.1007/s00414-026-03772-7"
+  publisher:
+    name: "Springer"
