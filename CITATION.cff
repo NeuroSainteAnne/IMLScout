@@ -6,6 +6,7 @@ abstract: >-
   Estimation de l'âge et du sexe à partir des scouts frontal et latéral
   d'un scanner post-mortem corps entier (PMCT), avec image de synthèse JPEG.
 version: "1.0.0"
+date-released: "2026-12-19"
 repository-code: "https://github.com/NeuroSainteAnne/IMLScout"
 keywords:
   - forensic medicine
