@@ -38,6 +38,10 @@ def short_hash(array):
     return hashlib.sha256(np.ascontiguousarray(array).tobytes()).hexdigest()[:16]
 
 
+def tag_value(ds, tag):
+    return ds[tag].value if tag in ds else None
+
+
 def version(name):
     try:
         module = __import__(name)
@@ -79,6 +83,9 @@ def main():
         print("Bits stored / signé ", ds.get("BitsStored"), "/", ds.get("PixelRepresentation"))
         print("Photometric         ", ds.get("PhotometricInterpretation"))
         print("Orientation         ", list(ds.get("ImageOrientationPatient", [])))
+        print("PixelSpacing        ", list(ds.get("PixelSpacing", [])))
+        print("Instance / acq. time", ds.get("InstanceNumber"), "/", ds.get("AcquisitionTime"))
+        print("GE début / fin scout", tag_value(ds, 0x00271050), "/", tag_value(ds, 0x00271051))
         print("pixels dtype / shape", pixels.dtype, pixels.shape)
         print("pixels min / max    ", pixels.min(), pixels.max())
         print("pixels p5 / p95     ", np.percentile(pixels, 5), np.percentile(pixels, 95))
