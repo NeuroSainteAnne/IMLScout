@@ -1,6 +1,6 @@
 # IML-Scout
 
-Estimation de l'**âge** et du **sexe** à partir des deux **scouts** (topogrammes / mis-en-place) d'un scanner : une vue de **face** et une vue de **profil**. L'outil produit :
+Estimation de l'**âge** et du **sexe** à partir des deux **scouts** (topogrammes / mis-en-place) d'un scanner corps entier : une vue de **face** et une vue de **profil**. Le modèle a été entraîné sur des scanners **post-mortem** (PMCT) ; voir [Acquisition des images d'entraînement](#acquisition-des-images-dentraînement). L'outil produit :
 
 - une **image de synthèse JPEG** : les deux scouts avec les cartes Grad-CAM (zones utilisées par le réseau), la distribution de l'âge probable avec son intervalle à 95 %, et le sexe prédit ;
 - un fichier **JSON** avec tous les résultats chiffrés ;
@@ -12,6 +12,7 @@ Estimation de l'**âge** et du **sexe** à partir des deux **scouts** (topogramm
 
 - [Installation](#installation)
 - [Modèles](#modèles)
+- [Acquisition des images d'entraînement](#acquisition-des-images-dentraînement)
 - [Utilisation en ligne de commande](#utilisation-en-ligne-de-commande)
 - [Résultats](#résultats)
 - [Utilisation depuis Python](#utilisation-depuis-python)
@@ -76,6 +77,28 @@ Vous pouvez aussi garder les modèles ailleurs et indiquer leur chemin avec `--m
 > Si le modèle a été entraîné sur des données de patients, préférez un dépôt **privé**.
 
 Versions vérifiées avec les modèles actuels : PyTorch 2.16, timm 1.0.32, scikit-learn 1.10. Le réseau est sauvegardé comme un modèle *timm* complet : `timm` doit être installé (il fait partie des dépendances). Les régressions quantiles ont été sauvegardées avec scikit-learn 1.2.2 ; comme ce sont de simples modèles linéaires, leurs prédictions sont identiques avec les versions récentes (vérifié), et l'avertissement de version de scikit-learn est donc masqué.
+
+## Acquisition des images d'entraînement
+
+Le modèle a été entraîné sur des **scouts corps entier de scanners post-mortem (PMCT)**, acquis sur deux scanners General Electric Medical Systems (Buc, France) :
+
+| Période | Scanner | Détecteurs | Longueur d'exploration |
+|---|---|---|---|
+| jusqu'en juillet 2023 | LightSpeed VCT | 64 | 170 cm |
+| à partir d'août 2023 | Revolution EVO | 64 | 200 cm |
+
+Les paramètres d'acquisition sont identiques sur les deux machines :
+
+| Paramètre | Vue de face | Vue de profil |
+|---|---|---|
+| Tension | 120 kV | 120 kV |
+| Courant | 10 mA | 20 mA |
+
+Conséquences pour l'utilisation :
+
+- les résultats ne sont validés que pour des scouts **corps entier** acquis dans ces conditions. Sur d'autres scanners ou constructeurs, avec d'autres paramètres (kV, mA), sur des scouts partiels (thorax ou abdomen seuls) ou chez des sujets vivants, les performances ne sont pas connues : interprétez les résultats avec prudence ;
+- la normalisation par percentiles du prétraitement atténue les différences de dose et de contraste entre acquisitions, mais ne les supprime pas ;
+- la sélection automatique des scouts (`--dicom-dir`) utilise en priorité les balises privées GE `(0027,1050)`/`(0027,1051)` présentes sur ces scanners pour retenir le scout le plus long ; pour les autres constructeurs, elle se rabat sur `Rows × PixelSpacing`.
 
 ## Utilisation en ligne de commande
 
