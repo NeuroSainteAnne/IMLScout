@@ -117,6 +117,8 @@ imlscout --dicom-dir /chemin/vers/etude/ --output resultats/ --dicom
 
 IML-Scout parcourt le dossier, garde les images dont l'`ImageType` contient `LOCALIZER`, détermine la vue (face / profil) d'après `ImageOrientationPatient` et retient, pour chaque vue, le scout le plus long (balises privées GE `(0027,1050)`/`(0027,1051)`, sinon `Rows × PixelSpacing`). Le dossier doit contenir **une seule étude**.
 
+> ⚠️ **Utilisez les scouts DICOM d'origine**, tels qu'envoyés par le scanner (par exemple exportés depuis Orthanc), et non des copies exportées d'un PACS ou d'une visionneuse. Le cadrage de l'image influence fortement le résultat : sur deux cas réels, des fichiers dont le corps apparaissait 3 à 6 % plus petit ont décalé l'âge prédit de 2 à 6 ans, alors que les DICOM reçus par Orthanc redonnaient exactement les résultats du module d'origine. En cas de doute, comparez les fichiers avec [`scripts/diagnostic.py`](#diagnostic--comparer-deux-installations).
+
 ### Formats d'entrée acceptés
 
 | Format | Remarque |
