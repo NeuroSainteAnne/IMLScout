@@ -20,6 +20,7 @@ Estimation de l'**âge** et du **sexe** à partir des deux **scouts** (topogramm
 - [Fonctionnement](#fonctionnement)
 - [Tests](#tests)
 - [Différences avec le module Orthanc d'origine](#différences-avec-le-module-orthanc-dorigine)
+- [Référence](#référence)
 
 ## Installation
 
@@ -80,7 +81,7 @@ Versions vérifiées avec les modèles actuels : PyTorch 2.16, timm 1.0.32, scik
 
 ## Acquisition des images d'entraînement
 
-Le modèle a été entraîné sur des **scouts corps entier de scanners post-mortem (PMCT)**, acquis sur deux scanners General Electric Medical Systems (Buc, France) :
+Le modèle a été entraîné sur des **scouts corps entier de scanners post-mortem (PMCT)** (voir l'[article](#référence)), acquis sur deux scanners General Electric Medical Systems (Buc, France) :
 
 | Période | Scanner | Détecteurs | Longueur d'exploration |
 |---|---|---|---|
@@ -321,3 +322,9 @@ Les calculs (prétraitement, combinaison, seuils, intervalle d'âge, image) sont
 - avertissements si les vues semblent inversées ou si un scout est trop court ;
 - Grad-CAM calculé en 2 passes au lieu de 4 (même résultat) ;
 - sorties supplémentaires : JSON, DICOM au choix.
+
+## Référence
+
+Le modèle et sa validation sont décrits dans l'article suivant ; merci de le citer si vous utilisez IML-Scout :
+
+> https://doi.org/10.1007/s00414-026-03772-7
