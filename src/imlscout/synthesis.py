@@ -87,7 +87,7 @@ def render_synthesis(analysis: Analysis, dpi: int = 100) -> Image.Image:
         ax.text(low, 0, str(round(low)), ha="center", va="top", fontsize=8)
     if high < 100:
         ax.text(high, 0, str(round(high)), ha="center", va="top", fontsize=8)
-    ax.text(p.age, top, str(round(p.age)), ha="center", va="bottom")
+    ax.text(float(np.clip(p.age, 0, 100)), top, str(round(p.age)), ha="center", va="bottom")
 
     # Sex
     ax = fig.add_subplot(gs[3:4, 2:4])

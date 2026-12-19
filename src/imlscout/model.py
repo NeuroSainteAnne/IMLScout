@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import pickle
+import warnings
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -123,17 +124,15 @@ def _check_not_lfs_pointer(path: Path) -> None:
 
 
 def _model_from_state_dict(state_dict: dict[str, torch.Tensor]) -> torch.nn.Module:
-    """Rebuild the network when the file only holds weights (state_dict)."""
-    from torchvision.models import inception_v3
+    """Rebuild the network (timm Inception v3) when the file only holds weights."""
+    import timm
 
     state_dict = {k.removeprefix("module."): v for k, v in state_dict.items()}
-    aux = any(k.startswith("AuxLogits.") for k in state_dict)
-    num_outputs = state_dict["fc.weight"].shape[0]
-    model = inception_v3(weights=None, aux_logits=aux, init_weights=False,
-                         num_classes=num_outputs, transform_input=False)
-    first = state_dict["Conv2d_1a_3x3.conv.weight"]
-    model.Conv2d_1a_3x3.conv = torch.nn.Conv2d(first.shape[1], first.shape[0],
-                                               kernel_size=first.shape[2:], stride=2, bias=False)
+    model = timm.create_model(
+        "inception_v3", pretrained=False,
+        num_classes=state_dict["fc.weight"].shape[0],
+        in_chans=state_dict["Conv2d_1a_3x3.conv.weight"].shape[1],
+    )
     model.load_state_dict(state_dict)
     return model
 
@@ -148,7 +147,13 @@ def load_network(path: str | os.PathLike, device: str = "cpu") -> torch.nn.Modul
     _check_not_lfs_pointer(path)
     # The file holds a whole pickled model: weights_only=False is required
     # (PyTorch >= 2.6 defaults to True). Only load files you trust.
-    obj = torch.load(path, map_location=device, weights_only=False)
+    try:
+        obj = torch.load(path, map_location=device, weights_only=False)
+    except ModuleNotFoundError as e:
+        raise RuntimeError(
+            f"Could not load {path}: module '{e.name}' is missing. "
+            "The network is a timm Inception v3: run 'pip install timm'."
+        ) from e
     if isinstance(obj, torch.nn.DataParallel):
         obj = obj.module
     elif isinstance(obj, dict):
@@ -166,7 +171,11 @@ def load_quantile_model(path: str | os.PathLike) -> Any:
             "models/ or give its path with --quantile-model / IMLSCOUT_QUANTILE_MODEL."
         )
     _check_not_lfs_pointer(path)
-    with open(path, "rb") as f:
+    with open(path, "rb") as f, warnings.catch_warnings():
+        # The file was saved with scikit-learn 1.2.2. QuantileRegressor is a
+        # linear model (coef_ * x + intercept_): its predictions are identical
+        # with later versions (checked), so the version warning is silenced.
+        warnings.filterwarnings("ignore", message="Trying to unpickle estimator")
         return pickle.load(f)  # only load files you trust
 
 
@@ -196,9 +205,9 @@ class IMLScout:
 
     def age_interval(self, quantiles: np.ndarray) -> tuple[float, float]:
         """95 % interval (2.5 % - 97.5 %), rounded outward and limited to [0, 100]."""
-        low = max(float(np.floor(quantiles[25 - 1])), 0.0)
-        high = min(float(np.ceil(quantiles[975 - 1])), 100.0)
-        return low, high
+        low = float(np.clip(np.floor(quantiles[25 - 1]), 0, 100))
+        high = float(np.clip(np.ceil(quantiles[975 - 1]), 0, 100))
+        return low, max(low, high)
 
     @staticmethod
     def age_density(quantiles: np.ndarray) -> np.ndarray | None:
@@ -241,16 +250,16 @@ class IMLScout:
         """
         cfg = self.config
         frontal, lateral = as_scout(frontal), as_scout(lateral)
-        warnings = []
+        issues = []
         for expected, scout in ((FRONTAL, frontal), (LATERAL, lateral)):
             found = scout.orientation
             if found is not None and found != expected:
-                warnings.append(f"The image given as {expected} scout looks like a {found} scout "
+                issues.append(f"The image given as {expected} scout looks like a {found} scout "
                                 f"(ImageOrientationPatient): {scout.source}")
             if scout.rows < cfg["minimal_row_number"]:
-                warnings.append(f"Short {expected} scout ({scout.rows} rows < "
+                issues.append(f"Short {expected} scout ({scout.rows} rows < "
                                 f"{cfg['minimal_row_number']}): result may be unreliable")
-        for w in warnings:
+        for w in issues:
             log.warning(w)
 
         inputs = {
@@ -267,6 +276,11 @@ class IMLScout:
         age = age_f * cfg["AgeLRF"] + age_l * cfg["AgeLRP"]
         sex_score = sex_f * cfg["SexLRF"] + sex_l * cfg["SexLRP"]
 
+        if not 0 <= age <= 100:
+            msg = f"Predicted age outside [0, 100] ({age:.1f}): the input is probably not a valid scout"
+            issues.append(msg)
+            log.warning(msg)
+
         quantiles = self.age_quantiles(age)
         low, high = self.age_interval(quantiles)
         sex, confidence, probability, strict = classify_sex(sex_score, cfg)
@@ -275,7 +289,7 @@ class IMLScout:
             age=age, age_ci95_low=low, age_ci95_high=high, age_frontal=age_f, age_lateral=age_l,
             sex=sex, sex_confidence=confidence, sex_probability=probability, sex_strict=strict,
             sex_score=sex_score, sex_score_frontal=sex_f, sex_score_lateral=sex_l,
-            warnings=warnings,
+            warnings=issues,
         )
         cams_age = cams_sex = None
         if gradcam:

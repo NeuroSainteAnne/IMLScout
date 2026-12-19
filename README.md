@@ -55,8 +55,8 @@ Deux fichiers sont nécessaires, à placer dans le dossier [`models/`](models/) 
 
 | Fichier | Contenu |
 |---|---|
-| `models/iml-scout-model.pth` | réseau Inception v3 (PyTorch) qui prédit l'âge et le sexe à partir d'un scout |
-| `models/iml-scout-quantilemodel.pkl` | régressions quantiles (scikit-learn) donnant la distribution de l'âge réel pour un âge prédit |
+| `models/iml-scout-model.pth` | réseau Inception v3 ([timm](https://github.com/huggingface/pytorch-image-models), PyTorch) qui prédit l'âge et le sexe à partir d'un scout |
+| `models/iml-scout-quantilemodel.pkl` | 999 régressions quantiles linéaires (`QuantileRegressor` de scikit-learn) donnant la distribution de l'âge réel pour un âge prédit |
 
 Ces fichiers sont gros : ils sont suivis par **Git LFS** (configuré dans [`.gitattributes`](.gitattributes)). Pour les ajouter au dépôt :
 
@@ -75,7 +75,7 @@ Vous pouvez aussi garder les modèles ailleurs et indiquer leur chemin avec `--m
 > 🔒 Les fichiers `.pth` et `.pkl` sont des fichiers *pickle* : les charger exécute du code. Ne chargez que des fichiers de confiance.
 > Si le modèle a été entraîné sur des données de patients, préférez un dépôt **privé**.
 
-Le chargement du modèle requiert des versions de PyTorch, torchvision et scikit-learn compatibles avec celles utilisées pour sauvegarder les fichiers. En cas d'erreur au chargement, installez les versions d'origine (par exemple `pip install "scikit-learn==1.x.y"`).
+Versions vérifiées avec les modèles actuels : PyTorch 2.16, timm 1.0.32, scikit-learn 1.10. Le réseau est sauvegardé comme un modèle *timm* complet : `timm` doit être installé (il fait partie des dépendances). Les régressions quantiles ont été sauvegardées avec scikit-learn 1.2.2 ; comme ce sont de simples modèles linéaires, leurs prédictions sont identiques avec les versions récentes (vérifié), et l'avertissement de version de scikit-learn est donc masqué.
 
 ## Utilisation en ligne de commande
 
@@ -250,8 +250,8 @@ Ordre de priorité : options de la ligne de commande > variables d'environnement
    - normalisation par percentiles : 5ᵉ percentile → -1, 95ᵉ percentile → +1 ;
    - mise à l'échelle dans un cadre de **1024 × 256** pixels (lignes × colonnes), puis remplissage (valeur du 5ᵉ percentile) ou recadrage centré ;
    - écrêtage à [-5, 5] puis standardisation (`global_mean`, `global_std`).
-2. **Réseau** Inception v3 à une entrée (niveaux de gris) et deux sorties : âge et score de sexe (logit). Les deux vues sont prédites séparément puis combinées par les poids `AgeLR*` / `SexLR*`.
-3. **Intervalle d'âge** : les régressions quantiles (999 quantiles) donnent la distribution de l'âge réel sachant l'âge prédit ; l'intervalle à 95 % va du quantile 2,5 % au quantile 97,5 %, et la courbe affichée en est une estimation par noyau.
+2. **Réseau** Inception v3 (timm) à une entrée (niveaux de gris) et deux sorties : âge et score de sexe (logit). Les deux vues sont prédites séparément puis combinées par les poids `AgeLR*` / `SexLR*`.
+3. **Intervalle d'âge** : les régressions quantiles (999 quantiles) donnent la distribution de l'âge réel sachant l'âge prédit ; l'intervalle à 95 % va du quantile 2,5 % au quantile 97,5 %, et la courbe affichée en est une estimation par noyau. Les quantiles étant ajustés séparément, deux quantiles voisins peuvent légèrement se croiser (moins de 0,5 an entre 30 et 60 ans, jusqu'à 4-5 ans aux âges extrêmes) ; le calcul est conservé tel quel, comme dans le module d'origine.
 4. **Sexe** : le score combiné est comparé aux quatre seuils ; la probabilité affichée est la sigmoïde du score.
 5. **Grad-CAM** sur les couches `Mixed_6e`, `Mixed_7a`, `Mixed_7b`, `Mixed_7c` pour visualiser les régions déterminantes.
 
@@ -282,7 +282,7 @@ pip install -e ".[test]"
 pytest
 ```
 
-Les tests n'ont pas besoin des vrais modèles : ils utilisent un réseau Inception v3 aléatoire et de fausses régressions quantiles de même structure. Ils vérifient notamment que le prétraitement donne exactement le même résultat que le code d'origine. Ils sont lancés automatiquement par GitHub Actions à chaque push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+Les tests n'ont pas besoin des vrais modèles : ils utilisent un réseau Inception v3 timm aléatoire et de fausses régressions quantiles de même structure. Si les vrais modèles sont présents dans `models/`, `tests/test_real_model.py` vérifie en plus leur chargement et leur cohérence (ces tests sont ignorés en CI, où les fichiers LFS ne sont pas téléchargés). Ils vérifient notamment que le prétraitement donne exactement le même résultat que le code d'origine. Ils sont lancés automatiquement par GitHub Actions à chaque push ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## Différences avec le module Orthanc d'origine
 

@@ -10,4 +10,5 @@ pillow
 pydicom>=2.4
 torch
 torchvision
+timm>=0.9
 grad-cam>=1.4

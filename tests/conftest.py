@@ -10,16 +10,28 @@ import torch
 from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian, generate_uid
 from sklearn.linear_model import LinearRegression
-from torchvision.models import inception_v3
+import timm
 
 from imlscout import load_config
 
 
 def make_dummy_network():
     torch.manual_seed(0)
-    net = inception_v3(weights=None, aux_logits=False, init_weights=False,
-                       num_classes=2, transform_input=False)
-    net.Conv2d_1a_3x3.conv = torch.nn.Conv2d(1, 32, kernel_size=3, stride=2, bias=False)
+    # Same structure as the real model: timm Inception v3, 1 input channel,
+    # 2 outputs (age, sex), saved wrapped in DataParallel
+    net = timm.create_model("inception_v3", pretrained=False, num_classes=2, in_chans=1)
+    # Calibrate the BatchNorm statistics on random data, and use a small output
+    # layer, so that the outputs stay in a plausible range (age ~40, sex ~0)
+    for m in net.modules():
+        if isinstance(m, torch.nn.BatchNorm2d):
+            m.reset_running_stats()
+            m.momentum = None
+    net.train()
+    with torch.no_grad():
+        net(torch.randn(4, 1, 1024, 256))
+        torch.nn.init.normal_(net.fc.weight, std=0.05)
+        net.fc.bias.copy_(torch.tensor([40.0, 0.5]))
+    net.eval()
     return torch.nn.DataParallel(net)
 
 

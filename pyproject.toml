@@ -17,7 +17,8 @@ dependencies = [
     "pillow",
     "pydicom>=2.4",
     "torch",
-    "torchvision",    # needed to unpickle the Inception v3 network
+    "torchvision",
+    "timm>=0.9",      # the network is a timm Inception v3 (needed to unpickle it)
     "grad-cam>=1.4",
 ]
 
