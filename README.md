@@ -313,15 +313,13 @@ Les tests n'ont pas besoin des vrais modèles : ils utilisent un réseau Incepti
 
 ### Diagnostic : comparer deux installations
 
-Si deux machines donnent des résultats différents pour les mêmes scouts, lancez sur chacune, avec les mêmes fichiers :
+Pour réaliser un diagnostic de l'inférence, lancez la commande :
 
 ```bash
 python scripts/diagnostic.py --model /chemin/iml-scout-model.pth face.dcm profil.dcm
 ```
 
-Le script affiche les versions des bibliothèques, l'empreinte SHA-256 du modèle, les caractéristiques DICOM et une empreinte des pixels de chaque scout (avant et après prétraitement), et les sorties brutes du réseau. Il ne nécessite pas d'installer IML-Scout (seulement numpy, scikit-image, pydicom, torch et timm) et fonctionne avec pydicom 2 ou 3. La première ligne qui diffère indique la cause.
-
-Vérifié : avec les mêmes entrées, l'ancienne pile du serveur (Python 3.10, torch 2.1.2, timm 0.9.12, scikit-image 0.22, pydicom 2.3, numpy 1.26) et une pile récente (Python 3.13, torch 2.16, timm 1.0.32, scikit-image 0.26, pydicom 3.0, numpy 2.5) donnent un prétraitement identique au bit près et les mêmes sorties du réseau.
+Le script affiche les versions des bibliothèques, l'empreinte SHA-256 du modèle, les caractéristiques DICOM et une empreinte des pixels de chaque scout (avant et après prétraitement), et les sorties brutes du réseau. Il ne nécessite pas d'installer IML-Scout (seulement numpy, scikit-image, pydicom, torch et timm) et fonctionne avec pydicom 2 ou 3. 
 
 ## Référence
 
