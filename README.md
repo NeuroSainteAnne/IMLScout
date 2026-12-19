@@ -25,8 +25,8 @@ Estimation de l'**âge** et du **sexe** à partir des deux **scouts** (topogramm
 Python 3.9 ou plus récent.
 
 ```bash
-git clone https://github.com/<votre-compte>/iml-scout.git
-cd iml-scout
+git clone https://github.com/NeuroSainteAnne/IMLScout.git
+cd IMLScout
 git lfs pull                      # récupère les fichiers du modèle (voir plus bas)
 python -m venv .venv
 source .venv/bin/activate         # Windows : .venv\Scripts\activate
