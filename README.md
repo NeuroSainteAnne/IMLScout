@@ -323,21 +323,6 @@ Le script affiche les versions des bibliothèques, l'empreinte SHA-256 du modèl
 
 Vérifié : avec les mêmes entrées, l'ancienne pile du serveur (Python 3.10, torch 2.1.2, timm 0.9.12, scikit-image 0.22, pydicom 2.3, numpy 1.26) et une pile récente (Python 3.13, torch 2.16, timm 1.0.32, scikit-image 0.26, pydicom 3.0, numpy 2.5) donnent un prétraitement identique au bit près et les mêmes sorties du réseau.
 
-## Différences avec le module Orthanc d'origine
-
-Les calculs (prétraitement, combinaison, seuils, intervalle d'âge, image) sont identiques. Changements :
-
-- **autonome** : plus de dépendance à Orthanc ni au module `tools` ; utilisable en ligne de commande ou comme bibliothèque ;
-- **compatibilité PyTorch ≥ 2.6** : `torch.load(..., weights_only=False)`, sans quoi le modèle ne se charge plus ;
-- **fuite mémoire corrigée** : les figures matplotlib n'étaient jamais fermées (problème dans un serveur qui tourne en continu) ; l'image est maintenant dessinée sans l'état global de `pyplot` ;
-- **pas d'état partagé** entre deux analyses (`self.saved_scout`), ce qui évite de mélanger deux patients en cas d'appels concurrents ;
-- `autorescale` : priorité des opérateurs `and`/`or` corrigée et valeur `256` codée en dur remplacée par la cible (sans effet avec les paramètres utilisés) ;
-- division par zéro évitée sur une image uniforme ; erreur explicite si les modèles sont absents ou si Git LFS n'a pas été utilisé ;
-- la sélection automatique des scouts accepte des orientations DICOM approximatives (tolérance de 0,1) et n'exige plus les balises privées GE ;
-- avertissements si les vues semblent inversées ou si un scout est trop court ;
-- Grad-CAM calculé en 2 passes au lieu de 4 (même résultat) ;
-- sorties supplémentaires : JSON, DICOM au choix.
-
 ## Référence
 
 Le modèle et sa validation sont décrits dans l'article suivant ; merci de le citer si vous utilisez IML-Scout :
