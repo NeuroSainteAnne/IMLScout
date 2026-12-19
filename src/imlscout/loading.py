@@ -151,6 +151,12 @@ def find_scouts(directory: str | os.PathLike) -> tuple[ScoutImage, ScoutImage]:
             image_type = [str(v).upper() for v in (ds.get("ImageType") or [])]
             if "LOCALIZER" not in image_type:
                 continue
+            # Skip IML-Scout's own outputs: the original Orthanc module copied the
+            # frontal scout's header (LOCALIZER, orientation...) into its synthesis
+            description = str(ds.get("SeriesDescription", "")).upper().replace("-", "")
+            if "IMLSCOUT" in description or int(ds.get("SamplesPerPixel", 1) or 1) != 1:
+                log.info("%s: IML-Scout synthesis or color image, ignored", path)
+                continue
             orientation = dicom_orientation(ds)
             if orientation is None:
                 log.info("%s: localizer with unknown orientation, ignored", path)

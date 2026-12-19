@@ -40,6 +40,11 @@ def test_find_scouts(tmp_path):
     write_scout_dicom(tmp_path / "l.dcm", "lateral")
     write_scout_dicom(tmp_path / "axial.dcm", "frontal", localizer=False, length=2000)
     (tmp_path / "notes.txt").write_text("not a dicom")
+    # Synthesis written by the original Orthanc module: copy of the frontal header
+    synth = write_scout_dicom(tmp_path / "synth.dcm", "frontal", length=5000)
+    ds = pydicom.dcmread(synth)
+    ds.SeriesDescription = "IML-SCOUT - Scout"
+    ds.save_as(synth)
     frontal, lateral = find_scouts(tmp_path)
     assert frontal.source.endswith("f_long.dcm")
     assert lateral.source.endswith("l.dcm")
