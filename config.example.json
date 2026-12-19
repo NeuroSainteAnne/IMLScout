@@ -1,0 +1,15 @@
+{
+  "imlscoutmodel": "models/iml-scout-model.pth",
+  "quantilemodel": "models/iml-scout-quantilemodel.pkl",
+  "AgeLRF": 0.624940,
+  "AgeLRP": 0.376669,
+  "SexLRF": 0.836406,
+  "SexLRP": 0.500140,
+  "threshold_F_weak": 2.3,
+  "threshold_F_strong": 3.5,
+  "threshold_M_weak": 0.0,
+  "threshold_M_strong": -1.01,
+  "global_mean": -0.3948318362236023,
+  "global_std": 0.7056387066841125,
+  "minimal_row_number": 100
+}

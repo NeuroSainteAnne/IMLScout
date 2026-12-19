@@ -1,0 +1,3 @@
+# Model files are stored with Git LFS (GitHub refuses files > 100 MB)
+models/*.pth filter=lfs diff=lfs merge=lfs -text
+models/*.pkl filter=lfs diff=lfs merge=lfs -text

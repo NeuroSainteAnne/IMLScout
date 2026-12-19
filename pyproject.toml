@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iml-scout"
+version = "1.0.0"
+description = "Age and sex estimation from CT scouts (frontal + lateral), with a JPEG synthesis image"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-image",
+    "scikit-learn",   # needed to unpickle the quantile model
+    "matplotlib",
+    "pillow",
+    "pydicom>=2.4",
+    "torch",
+    "torchvision",    # needed to unpickle the Inception v3 network
+    "grad-cam>=1.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+imlscout = "imlscout.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

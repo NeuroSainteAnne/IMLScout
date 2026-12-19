@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+output/
+*_imlscout.jpg
+*_imlscout.json
+*_imlscout.dcm
